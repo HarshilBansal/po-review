@@ -49,11 +49,24 @@ export function QueueList({
           const isOpen = entry.poId === openPoId;
           const corrected = entry.history.length > 1;
           const status = statusLabel(entry);
+          const source = entry.current.source === "scan" ? "Scan" : "Digital";
+          // One punctuated name for screen readers, instead of the run-together
+          // text of the row's pieces. It starts with the visible PO number.
+          const label = [
+            entry.poId,
+            `version ${entry.current.version}${corrected ? " (corrected)" : ""}`,
+            RECOMMENDATION_LABEL[recommendation],
+            source,
+            status,
+          ]
+            .filter(Boolean)
+            .join(", ");
           return (
             <li key={entry.poId} className="border-t border-rule">
               <button
                 type="button"
                 onClick={() => onOpen(entry.poId)}
+                aria-label={label}
                 aria-current={isOpen ? "true" : undefined}
                 className={`relative grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors focus-visible:-outline-offset-2 ${
                   isOpen ? "bg-pen-wash" : "hover:bg-paper/70"
@@ -69,14 +82,11 @@ export function QueueList({
                   title={corrected ? `Replaced v${entry.history.at(-2)?.version}` : undefined}
                 >
                   v{entry.current.version}
-                  {corrected && <span className="sr-only">, corrected</span>}
                 </span>
                 <span className="relative text-sm">
                   <RecommendationText recommendation={recommendation} />
                 </span>
-                <span className="relative justify-self-end text-sm text-ink-faint">
-                  {entry.current.source === "scan" ? "Scan" : "Digital"}
-                </span>
+                <span className="relative justify-self-end text-sm text-ink-faint">{source}</span>
                 {status && <span className="relative col-span-2 text-xs font-semibold text-ink-soft">{status}</span>}
               </button>
             </li>

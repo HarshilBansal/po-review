@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { QUOTE } from "@/fixtures/orders";
 import { formatConfidence } from "@/logic/format";
 import {
@@ -31,12 +31,25 @@ export function ReviewPanel({ po, entry, approval, onApprove, onOpenCurrent, act
   const decision = ACTIVE_RULE.decide(po, QUOTE);
   const newerVersion = entry.current.version !== po.version ? entry.current.version : null;
   const approvedThisVersion = entry.status === "approved" && entry.approvedVersion === po.version;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  function openCurrent() {
+    onOpenCurrent();
+    // The button that was used goes away with the notice, so focus moves to
+    // the PO heading instead of being dropped on the page.
+    headingRef.current?.focus();
+  }
 
   return (
     <section aria-labelledby="review-heading" className="rounded-lg border border-rule bg-sheet">
       <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-rule px-4 py-5 sm:px-6">
         <div>
-          <h2 id="review-heading" className="flex flex-wrap items-center gap-3 text-2xl font-bold tabular-nums">
+          <h2
+            id="review-heading"
+            ref={headingRef}
+            tabIndex={-1}
+            className="flex flex-wrap items-center gap-3 rounded-sm text-2xl font-bold tabular-nums"
+          >
             {po.poId}
             <span className="rounded-md bg-pen px-2 py-0.5 text-sm font-semibold text-white">Version {po.version}</span>
           </h2>
@@ -73,7 +86,7 @@ export function ReviewPanel({ po, entry, approval, onApprove, onOpenCurrent, act
         {actions}
       </div>
 
-      <ApprovalNotice approval={approval} onOpenCurrent={onOpenCurrent} />
+      <ApprovalNotice approval={approval} onOpenCurrent={openCurrent} />
       {children}
     </section>
   );
