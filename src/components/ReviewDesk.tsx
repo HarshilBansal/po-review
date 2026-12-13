@@ -1,21 +1,66 @@
 "use client";
 
-import { useReducer } from "react";
+import { useReducer, useState } from "react";
 import { PO_009, QUOTE } from "@/fixtures/orders";
 import { formatInr } from "@/logic/format";
 import { ACTIVE_RULE } from "@/logic/rules";
+import type { PoVersion } from "@/logic/types";
 import { listEntries } from "@/logic/versions";
+import { Button } from "./Button";
 import { CorrectionDemo } from "./CorrectionDemo";
 import { deskReducer, initialDeskState } from "./desk-state";
+import { draftKey, FollowUpNote, requestFollowUp, type DraftState } from "./FollowUpNote";
 import { QueueList } from "./QueueList";
 import { ReviewPanel } from "./ReviewPanel";
 import { RuleComparison } from "./RuleComparison";
 
 export function ReviewDesk() {
   const [state, dispatch] = useReducer(deskReducer, undefined, initialDeskState);
+  // Follow-up drafts, one per PO version, so switching orders keeps edits.
+  const [drafts, setDrafts] = useState<Record<string, DraftState>>({});
+
   const entries = listEntries(state.queue);
   const view = state.view;
   const viewEntry = view ? state.queue.entries[view.poId] : undefined;
+
+  async function draftFollowUp(po: PoVersion) {
+    const key = draftKey(po);
+    setDrafts((all) => ({ ...all, [key]: { status: "loading" } }));
+    const result = await requestFollowUp(po);
+    setDrafts((all) => ({ ...all, [key]: result }));
+  }
+
+  function editDraft(po: PoVersion, text: string) {
+    const key = draftKey(po);
+    setDrafts((all) => {
+      const draft = all[key];
+      return draft?.status === "ready" ? { ...all, [key]: { ...draft, text } } : all;
+    });
+  }
+
+  // The follow-up controls for the open view. Only a PO that needs review gets
+  // one, and only for its current version.
+  let followUpAction = null;
+  let followUpNote = null;
+  if (view && viewEntry && ACTIVE_RULE.decide(view.po, QUOTE).recommendation === "needs_review") {
+    const isCurrent = view.po.version === viewEntry.current.version;
+    const draft = drafts[draftKey(view.po)];
+    if (!isCurrent) {
+      followUpAction = (
+        <p className="text-sm text-ink-soft">Open v{viewEntry.current.version} to draft a follow-up.</p>
+      );
+    } else if (!draft) {
+      followUpAction = <Button onClick={() => draftFollowUp(view.po)}>Draft follow-up</Button>;
+    } else {
+      followUpNote = (
+        <FollowUpNote
+          draft={draft}
+          onChange={(text) => editDraft(view.po, text)}
+          onRedraft={() => draftFollowUp(view.po)}
+        />
+      );
+    }
+  }
 
   return (
     <div className="min-h-screen">
@@ -62,7 +107,10 @@ export function ReviewDesk() {
             approval={state.approval}
             onApprove={() => dispatch({ type: "approve", at: Date.now() })}
             onOpenCurrent={() => dispatch({ type: "open", poId: view.poId })}
-          />
+            actions={followUpAction}
+          >
+            {followUpNote}
+          </ReviewPanel>
         ) : (
           <section className="rounded-lg border border-dashed border-rule-strong bg-sheet px-6 py-10 text-ink-soft">
             Choose an order in the queue to compare it with the quote.
@@ -75,7 +123,10 @@ export function ReviewDesk() {
             log={state.log}
             onDeliverV2={() => dispatch({ type: "deliver", po: PO_009.v2, replay: false, at: Date.now() })}
             onReplayV1={() => dispatch({ type: "deliver", po: PO_009.v1, replay: true, at: Date.now() })}
-            onReset={() => dispatch({ type: "reset" })}
+            onReset={() => {
+              dispatch({ type: "reset" });
+              setDrafts({});
+            }}
           />
           <RuleComparison />
         </div>
