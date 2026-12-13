@@ -60,7 +60,7 @@ export function FollowUpNote({
 
   if (draft.status === "loading") {
     return (
-      <section aria-busy="true" className="notice-in mx-6 mb-6 rounded-md border border-rule px-5 py-4">
+      <section aria-busy="true" className="notice-in mx-4 sm:mx-6 mb-6 rounded-md border border-rule px-5 py-4">
         <h3 className="font-bold">Follow-up note</h3>
         <p role="status" className="mt-1 text-sm text-ink-soft">
           Drafting with Gemini from this version and the quote…
@@ -76,7 +76,7 @@ export function FollowUpNote({
 
   if (draft.status === "unavailable") {
     return (
-      <section role="status" className="notice-in mx-6 mb-6 rounded-md border border-ochre/40 bg-ochre-wash px-5 py-4">
+      <section role="status" className="notice-in mx-4 sm:mx-6 mb-6 rounded-md border border-ochre/40 bg-ochre-wash px-5 py-4">
         <h3 className="font-bold text-ochre">Draft unavailable</h3>
         <p className="mt-1">{draft.message}</p>
         <p className="mt-1 text-sm text-ink-soft">
@@ -100,7 +100,7 @@ export function FollowUpNote({
   }
 
   return (
-    <section className="notice-in mx-6 mb-6 rounded-md border border-rule px-5 py-4">
+    <section className="notice-in mx-4 sm:mx-6 mb-6 rounded-md border border-rule px-5 py-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 className="font-bold">
           <label htmlFor={textareaId}>Follow-up note</label>

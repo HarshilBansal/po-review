@@ -34,7 +34,7 @@ export function ReviewPanel({ po, entry, approval, onApprove, onOpenCurrent, act
 
   return (
     <section aria-labelledby="review-heading" className="rounded-lg border border-rule bg-sheet">
-      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-rule px-6 py-5">
+      <header className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 border-b border-rule px-4 py-5 sm:px-6">
         <div>
           <h2 id="review-heading" className="flex flex-wrap items-center gap-3 text-2xl font-bold tabular-nums">
             {po.poId}
@@ -60,7 +60,7 @@ export function ReviewPanel({ po, entry, approval, onApprove, onOpenCurrent, act
       <ComparisonLedger checks={decision.checks} version={po.version} />
       <RecommendationBlock decision={decision} />
 
-      <div className="flex flex-wrap items-center gap-3 px-6 pb-6">
+      <div className="flex flex-wrap items-center gap-3 px-4 pb-6 sm:px-6">
         {approvedThisVersion ? (
           <p className="inline-flex items-center gap-2 font-semibold text-tick">
             <TickMark /> Approved v{po.version}
@@ -101,13 +101,13 @@ function ComparisonLedger({ checks, version }: { checks: FieldCheck[]; version: 
   // Laid out as an equation, order value = quote value, so the mark between
   // them is the thing the eye lands on.
   return (
-    <div className="overflow-x-auto px-6 pt-4 pb-5">
-      <table className="w-full min-w-[30rem] table-fixed border-collapse">
+    <div className="overflow-x-auto px-4 pt-4 pb-5 sm:px-6">
+      <table className="w-full min-w-[19rem] table-fixed border-collapse">
         <caption className="sr-only">Version {version} of this order compared with the approved quote</caption>
         <colgroup>
-          <col className="w-32" />
+          <col className="w-24 sm:w-32" />
           <col />
-          <col className="w-20" />
+          <col className="w-12 sm:w-20" />
           <col />
         </colgroup>
         <thead>
@@ -136,17 +136,17 @@ function ComparisonLedger({ checks, version }: { checks: FieldCheck[]; version: 
                 )}
               </th>
               <td
-                className={`py-3 text-right text-[1.75rem] leading-tight font-semibold tabular-nums ${
+                className={`py-3 text-right text-[1.375rem] leading-tight font-semibold tabular-nums sm:text-[1.75rem] ${
                   check.matches ? "text-ink" : "text-red"
                 }`}
               >
                 {check.po}
               </td>
-              <td className={`py-3 text-center text-[1.75rem] ${check.matches ? "text-tick" : "text-red"}`}>
+              <td className={`py-3 text-center text-[1.375rem] sm:text-[1.75rem] ${check.matches ? "text-tick" : "text-red"}`}>
                 <span className="inline-flex align-middle">{check.matches ? <EqualMark /> : <NotEqualMark />}</span>
                 <span className="sr-only">{check.matches ? "matches" : "does not match"}</span>
               </td>
-              <td className="py-3 text-left text-[1.75rem] leading-tight font-semibold text-ink-soft tabular-nums">
+              <td className="py-3 text-left text-[1.375rem] leading-tight font-semibold text-ink-soft tabular-nums sm:text-[1.75rem]">
                 {check.quote}
               </td>
             </tr>
@@ -161,7 +161,7 @@ function RecommendationBlock({ decision }: { decision: RuleDecision }) {
   const eligible = decision.recommendation === "eligible";
   return (
     <div
-      className={`mx-6 mb-5 border-l-4 px-4 py-3 ${
+      className={`mx-4 sm:mx-6 mb-5 border-l-4 px-4 py-3 ${
         eligible ? "border-tick bg-tick-wash" : "border-ochre bg-ochre-wash"
       }`}
     >
@@ -193,7 +193,7 @@ function ApprovalNotice({
 
   if (approval.kind === "blocked") {
     return (
-      <div role="alert" className="notice-in mx-6 mb-6 rounded-md border border-red bg-red-wash px-5 py-4">
+      <div role="alert" className="notice-in mx-4 sm:mx-6 mb-6 rounded-md border border-red bg-red-wash px-5 py-4">
         <p className="text-lg font-bold text-red">
           Approval blocked: {approval.poId} is now on v{approval.currentVersion}
         </p>
@@ -234,7 +234,7 @@ function ApprovalNotice({
 
   if (approval.kind === "approved") {
     return (
-      <p role="status" className="notice-in mx-6 -mt-2 mb-6 text-sm text-ink-soft">
+      <p role="status" className="notice-in mx-4 sm:mx-6 -mt-2 mb-6 text-sm text-ink-soft">
         {approval.poId} v{approval.version} is approved. A newer version would send it back to manual review.
       </p>
     );
@@ -242,14 +242,14 @@ function ApprovalNotice({
 
   if (approval.kind === "already_approved") {
     return (
-      <p role="status" className="mx-6 -mt-2 mb-6 text-sm text-ink-soft">
+      <p role="status" className="mx-4 sm:mx-6 -mt-2 mb-6 text-sm text-ink-soft">
         {approval.poId} v{approval.version} was already approved.
       </p>
     );
   }
 
   return (
-    <p role="alert" className="mx-6 mb-6 text-sm text-red">
+    <p role="alert" className="mx-4 sm:mx-6 mb-6 text-sm text-red">
       {approval.poId} is not in the queue.
     </p>
   );

@@ -55,7 +55,7 @@ export function QueueList({
                 type="button"
                 onClick={() => onOpen(entry.poId)}
                 aria-current={isOpen ? "true" : undefined}
-                className={`relative grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors ${
+                className={`relative grid w-full grid-cols-[1fr_auto] gap-x-3 gap-y-1 px-4 py-2.5 text-left transition-colors focus-visible:-outline-offset-2 ${
                   isOpen ? "bg-pen-wash" : "hover:bg-paper/70"
                 }`}
               >

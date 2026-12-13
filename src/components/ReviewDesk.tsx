@@ -91,7 +91,7 @@ export function ReviewDesk() {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1600px] items-start gap-4 p-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_27rem]">
+      <main className="mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] items-start gap-4 p-3 sm:p-4 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_27rem]">
         <div className="lg:row-span-2 xl:row-span-1">
           <QueueList
             entries={entries}
