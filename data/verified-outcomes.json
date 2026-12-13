@@ -1,0 +1,13 @@
+{
+  "description": "What a person decided after checking each sample PO. Used only to score the auto-clear rules: the rules, the queue and the follow-up drafts never read this file.",
+  "outcomes": [
+    { "poId": "PO-001", "outcome": "clear" },
+    { "poId": "PO-002", "outcome": "review" },
+    { "poId": "PO-003", "outcome": "review" },
+    { "poId": "PO-004", "outcome": "review" },
+    { "poId": "PO-005", "outcome": "clear" },
+    { "poId": "PO-006", "outcome": "review", "note": "A human checked the scan and confirmed the actual unit price was ₹1,800." },
+    { "poId": "PO-007", "outcome": "clear" },
+    { "poId": "PO-008", "outcome": "review" }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "description": "The approved quote. Every sample PO has one line item and is checked against this quote.",
+  "sku": "A100",
+  "quantity": 10,
+  "unitPrice": 1300,
+  "currency": "INR"
+}
