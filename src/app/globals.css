@@ -6,7 +6,8 @@
   that need a person, and a checker's red for mismatches and blocks.
 */
 @theme {
-  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  /* The rupee face covers only U+20B9, so every other character falls through to the body face. */
+  --font-sans: var(--font-rupee), var(--font-body), ui-sans-serif, system-ui, sans-serif;
 
   --color-paper: #e8ece5;
   --color-sheet: #fbfcf9;
