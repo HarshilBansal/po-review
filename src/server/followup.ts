@@ -84,9 +84,10 @@ const MAX_NOTE_LENGTH = 1200;
 export function tidyNote(raw: string, po: PoVersion): string {
   let note = raw
     .replace(/\r\n?/g, "\n")
+    .replace(/^[ \t]*```[a-z]*[ \t]*$/gim, "")
     .replace(/\*\*|__/g, "")
-    .replace(/^#+\s*/gm, "")
-    .replace(/^\s*[*•]\s+/gm, "- ")
+    .replace(/^[ \t]*#+[ \t]*/gm, "")
+    .replace(/^[ \t]*[*•][ \t]+/gm, "- ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 
@@ -113,9 +114,9 @@ export type FollowUpResult =
 
 const FAILURE_RESPONSES: Record<GeminiFailure, { status: number; message: string }> = {
   not_configured: { status: 503, message: "No Gemini API key is set on the server." },
-  auth: { status: 502, message: "Gemini rejected the API key." },
-  forbidden: { status: 502, message: "The Gemini API key can't use the configured model." },
-  rate_limited: { status: 503, message: "Gemini's free-tier limit was reached. Try again in a minute." },
+  auth: { status: 502, message: "Gemini rejected the API key set on the server." },
+  forbidden: { status: 502, message: "Gemini refused requests from this key's project." },
+  rate_limited: { status: 503, message: "Gemini's free-tier limit was reached. Try again later." },
   model_unavailable: { status: 502, message: "The configured Gemini model isn't available." },
   timeout: { status: 504, message: "Gemini didn't answer in time." },
   blocked: { status: 502, message: "Gemini declined to answer." },

@@ -103,8 +103,11 @@ async function callModel(model: string, apiKey: string, request: GeminiRequest):
 }
 
 function classify(status: number, body: unknown): GeminiFailure {
+  // Key problems (invalid, expired, referrer-restricted) all name the API key
+  // in the message or reason, e.g. API_KEY_INVALID, "API key expired".
   const details = JSON.stringify(body ?? "").toLowerCase();
-  if (status === 401 || details.includes("api_key_invalid") || details.includes("api key not valid")) return "auth";
+  const aboutTheKey = /api[ _]key/.test(details);
+  if (status === 401 || ((status === 400 || status === 403) && aboutTheKey)) return "auth";
   if (status === 403) return "forbidden";
   if (status === 429) return "rate_limited";
   if (status === 404) return "model_unavailable";

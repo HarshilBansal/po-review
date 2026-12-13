@@ -77,6 +77,12 @@ describe("tidyNote", () => {
     );
   });
 
+  it("removes code fences around the note", () => {
+    expect(tidyNote("```text\nWhat to check:\n- Price.\nNext step:\n- Ask the buyer.\n```", order("PO-002"))).toBe(
+      "What to check:\n- Price.\nNext step:\n- Ask the buyer.",
+    );
+  });
+
   it("leaves a low-confidence scan note alone when it already mentions the original", () => {
     expect(tidyNote(NOTE, order("PO-008"))).toBe(NOTE);
   });
@@ -138,6 +144,25 @@ describe("generateText", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
   });
 
+  it("treats expired or referrer-restricted keys as key problems", async () => {
+    for (const [status, message, reason] of [
+      [400, "API key expired. Please renew the API key.", "API_KEY_EXPIRED"],
+      [403, "Requests from referer <empty> are blocked.", "API_KEY_HTTP_REFERRER_BLOCKED"],
+    ] as const) {
+      const fetchImpl = vi.fn().mockResolvedValue(geminiError(status, message, reason));
+      expect(await generateText({ ...base, apiKey: "k", fetchImpl })).toMatchObject({ ok: false, failure: "auth" });
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("tries the next model when a model is refused for other reasons", async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(geminiError(403, "Permission denied on this model."))
+      .mockResolvedValueOnce(geminiReply(NOTE));
+    expect(await generateText({ ...base, apiKey: "k", fetchImpl })).toEqual({ ok: true, text: NOTE, model: "model-b" });
+  });
+
   it("reports a timeout when every model times out", async () => {
     const fetchImpl = vi.fn().mockRejectedValue(new DOMException("The operation timed out.", "TimeoutError"));
     const result = await generateText({ ...base, apiKey: "k", fetchImpl });
@@ -185,7 +210,7 @@ describe("draftFollowUp", () => {
     expect(await draftFollowUp(order("PO-008"), QUOTE, ACTIVE_RULE, { GEMINI_API_KEY: "k" }, limited)).toEqual({
       ok: false,
       status: 503,
-      message: "Gemini's free-tier limit was reached. Try again in a minute.",
+      message: "Gemini's free-tier limit was reached. Try again later.",
     });
   });
 });
