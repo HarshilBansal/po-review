@@ -3,7 +3,7 @@ import { QUOTE } from "@/fixtures/orders";
 import { SCORING_SAMPLE } from "@/fixtures/outcomes";
 import { scoreRule, type LabeledPo } from "./evaluation";
 import { formatPercent, formatRatio } from "./format";
-import { exactMatchDigitalRule, exactMatchRule } from "./rules";
+import { exactMatchDigitalRule, exactMatchRule, type ClearanceRule } from "./rules";
 
 describe("scoring Rule A (exact match) on PO-001 to PO-008", () => {
   const score = scoreRule(exactMatchRule, SCORING_SAMPLE, QUOTE);
@@ -35,6 +35,23 @@ describe("scoring Rule B (exact match, digital only) on PO-001 to PO-008", () =>
     expect(score.scans.autoClears).toEqual({ numerator: 0, denominator: 4 });
     expect(score.scans.incorrectClears).toEqual({ numerator: 0, denominator: 0 });
     expect(formatRatio(score.scans.incorrectClears)).toBe("N/A");
+  });
+});
+
+describe("the alternative that was rejected: exact match plus price confidence >= 0.9", () => {
+  const withConfidence: ClearanceRule = {
+    ...exactMatchRule,
+    decide(po, quote) {
+      const decision = exactMatchRule.decide(po, quote);
+      return po.priceConfidence >= 0.9 ? decision : { ...decision, recommendation: "needs_review" };
+    },
+  };
+  const score = scoreRule(withConfidence, SCORING_SAMPLE, QUOTE);
+
+  it("clears fewer orders than Rule A and still clears PO-006", () => {
+    expect(score.overall.autoClears).toEqual({ numerator: 3, denominator: 8 });
+    expect(score.overall.incorrectClears).toEqual({ numerator: 1, denominator: 3 });
+    expect(score.rows.filter((row) => row.incorrectClear).map((row) => row.poId)).toEqual(["PO-006"]);
   });
 });
 
