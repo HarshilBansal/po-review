@@ -9,6 +9,7 @@ import { CorrectionDemo } from "./CorrectionDemo";
 import { deskReducer, initialDeskState } from "./desk-state";
 import { QueueList } from "./QueueList";
 import { ReviewPanel } from "./ReviewPanel";
+import { RuleComparison } from "./RuleComparison";
 
 export function ReviewDesk() {
   const [state, dispatch] = useReducer(deskReducer, undefined, initialDeskState);
@@ -35,8 +36,10 @@ export function ReviewDesk() {
             </div>
             <div>
               <dt className="text-ink-faint">Auto-clear rule in use</dt>
-              <dd className="font-semibold text-pen">
-                {ACTIVE_RULE.label}: {ACTIVE_RULE.name.toLowerCase()}
+              <dd className="font-semibold">
+                <a href="#rules" className="text-pen underline decoration-pen/30 underline-offset-4 hover:decoration-pen">
+                  {ACTIVE_RULE.label}: {ACTIVE_RULE.name.toLowerCase()}
+                </a>
               </dd>
             </div>
           </dl>
@@ -74,6 +77,7 @@ export function ReviewDesk() {
             onReplayV1={() => dispatch({ type: "deliver", po: PO_009.v1, replay: true, at: Date.now() })}
             onReset={() => dispatch({ type: "reset" })}
           />
+          <RuleComparison />
         </div>
       </main>
     </div>
