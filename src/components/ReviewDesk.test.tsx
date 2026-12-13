@@ -180,7 +180,7 @@ describe("4. drafting a follow-up", () => {
     expect(screen.getByText("No Gemini API key is set on the server.")).toBeTruthy();
 
     click("Approve v1");
-    expect(queueRow("PO-008").getAttribute("aria-label")).toContain("Approved v1");
+    expect(queueRow("PO-008").textContent).toContain("Approved v1");
   });
 
   it("drops a draft that comes back after the demo was reset", async () => {
@@ -196,5 +196,14 @@ describe("4. drafting a follow-up", () => {
     fireEvent.click(queueRow("PO-008"));
     expect(screen.queryByRole("textbox", { name: "Follow-up note" })).toBeNull();
     expect(screen.getByRole("button", { name: "Draft follow-up" })).toBeTruthy();
+  });
+});
+
+describe("queue rows", () => {
+  it("read as one punctuated phrase that keeps the visible words in order", () => {
+    render(<ReviewDesk />);
+    fireEvent.click(queueRow("PO-009"));
+    click("Deliver v2");
+    expect(queueRow("PO-009").textContent).toBe("PO-009, v2 (corrected), Needs review, Digital, In manual review");
   });
 });

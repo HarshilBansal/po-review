@@ -7,7 +7,8 @@ const VARIANT_CLASSES: Record<Variant, string> = {
     "bg-pen text-white hover:bg-pen-dark disabled:bg-ink-faint disabled:text-white/90",
   secondary:
     "border border-rule-strong bg-sheet text-ink hover:border-ink-faint hover:bg-paper disabled:text-ink-faint",
-  quiet: "text-ink-soft underline decoration-rule-strong underline-offset-4 hover:text-ink hover:decoration-ink-soft",
+  quiet:
+    "text-ink-soft underline decoration-rule-strong underline-offset-4 hover:text-ink hover:decoration-ink-soft disabled:text-ink-faint disabled:no-underline",
 };
 
 export function Button({
