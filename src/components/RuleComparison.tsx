@@ -18,14 +18,14 @@ const METRICS: { group: string; rows: { label: string; pick: (score: RuleScore) 
     group: `All ${SCORING_SAMPLE.length} orders`,
     rows: [
       { label: "Auto-clears / total", pick: (s) => s.overall.autoClears, emptyNote: "No orders" },
-      { label: "Incorrect clears / auto-clears", pick: (s) => s.overall.incorrectClears, emptyNote: "No auto-clears to score" },
+      { label: "Incorrect clears / auto-clears", pick: (s) => s.overall.incorrectClears, emptyNote: "No auto-clears" },
     ],
   },
   {
     group: `Scans (${SCAN_COUNT} orders)`,
     rows: [
       { label: "Auto-clears / total", pick: (s) => s.scans.autoClears, emptyNote: "No scans" },
-      { label: "Incorrect clears / auto-clears", pick: (s) => s.scans.incorrectClears, emptyNote: "No scans auto-cleared" },
+      { label: "Incorrect clears / auto-clears", pick: (s) => s.scans.incorrectClears, emptyNote: "No auto-clears" },
     ],
   },
 ];
@@ -35,10 +35,10 @@ function RatioCell({ ratio, emptyNote, active }: { ratio: Ratio; emptyNote: stri
   return (
     <td className={`px-3 py-2 align-top tabular-nums ${active ? "bg-pen-wash" : ""}`}>
       {parts ? (
-        <>
-          <span className="block text-base font-bold">{parts.fraction}</span>
-          <span className="block text-xs text-ink-soft">{parts.percent}</span>
-        </>
+        <span className="whitespace-nowrap">
+          <span className="text-base font-bold">{parts.fraction}</span>{" "}
+          <span className="text-ink-soft">{parts.percent}</span>
+        </span>
       ) : (
         <>
           <span className="block text-base font-bold text-ink-soft">N/A</span>
