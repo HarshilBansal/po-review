@@ -2,9 +2,16 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  plugins: [
+    {
+      // Next.js resolves the "server-only" marker itself; under Vitest it is an empty module.
+      name: "server-only-stub",
+      resolveId: (id) => (id === "server-only" ? "\0server-only" : null),
+      load: (id) => (id === "\0server-only" ? "export {};" : null),
+    },
+  ],
   resolve: {
     alias: {
-      "server-only": fileURLToPath(new URL("./test/server-only.ts", import.meta.url)),
       "@data": fileURLToPath(new URL("./data", import.meta.url)),
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
