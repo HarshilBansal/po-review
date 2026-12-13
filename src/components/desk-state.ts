@@ -135,11 +135,19 @@ export function deskReducer(state: DeskState, action: DeskAction): DeskState {
     case "deliver": {
       const { queue, outcome } = deliver(state.queue, action.po);
       const isPo009 = outcome.poId === "PO-009";
+      // An "approved" notice for the open PO is no longer true once a newer
+      // version replaces it, so it goes. A "blocked" notice stays: it is
+      // still accurate and still offers the way forward.
+      const approvalOutdated =
+        outcome.kind === "updated" &&
+        state.view?.poId === outcome.poId &&
+        (state.approval?.kind === "approved" || state.approval?.kind === "already_approved");
       return {
         ...state,
         queue,
         // The open view keeps its snapshot: a delivery never swaps what the
         // reviewer is looking at.
+        approval: approvalOutdated ? null : state.approval,
         log: appendLog(state, action.at, deliveryLog(outcome, action.replay)),
         demo: {
           ...state.demo,

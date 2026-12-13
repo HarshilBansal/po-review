@@ -65,6 +65,24 @@ describe("review desk: PO-009 correction from the original view", () => {
     expect(approved.queue.entries["PO-009"].status).toBe("approved");
   });
 
+  it("drops an 'approved' notice once a correction replaces the approved version", () => {
+    const approvedV1 = run([
+      { type: "open", poId: "PO-009" },
+      { type: "approve", at: 1 },
+    ]);
+    expect(approvedV1.approval).toEqual({ kind: "approved", poId: "PO-009", version: 1 });
+
+    const corrected = run([{ type: "deliver", po: PO_009.v2, replay: false, at: 2 }], approvedV1);
+    expect(corrected.approval).toBeNull();
+    expect(corrected.queue.entries["PO-009"].status).toBe("in_review");
+    expect(corrected.log.at(-1)?.text).toContain("The approval of v1 no longer stands");
+  });
+
+  it("keeps a 'blocked' notice when another delivery arrives", () => {
+    const replayedWhileBlocked = run([{ type: "deliver", po: PO_009.v1, replay: true, at: 3 }], attempted);
+    expect(replayedWhileBlocked.approval?.kind).toBe("blocked");
+  });
+
   it("starts over on reset", () => {
     const reset = run([{ type: "reset" }], replayed);
     expect(reset).toEqual(initialDeskState());
